@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Speed-to-Lead ROI Calculator</title>
+<meta name="description" content="See the new-business revenue your slow lead response is quietly costing you. Free, private, runs entirely in your browser." />
+<style>
+  :root{
+    --bg:#0b0f1a; --panel:#111726; --panel2:#0e1420; --line:#1f2a3d;
+    --ink:#eef2fb; --muted:#9aa7bd; --faint:#6b7890;
+    --accent:#3b82f6; --accent2:#60a5fa; --good:#34d399; --warn:#fbbf24; --bad:#f87171;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:radial-gradient(1200px 600px at 70% -10%, #142036 0%, var(--bg) 55%) no-repeat, var(--bg);
+    color:var(--ink);
+    font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; min-height:100dvh;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:28px 18px 64px}
+  .brand{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent2);font-weight:700}
+  h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:.3em 0 .25em;letter-spacing:-.02em}
+  .sub{color:var(--muted);max-width:60ch;margin:0 0 26px}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  label{display:block;font-size:13px;color:var(--muted);margin:0 0 7px;font-weight:600}
+  .field input,.field select{
+    width:100%;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;
+    color:var(--ink);padding:12px 13px;font-size:16px;font-variant-numeric:tabular-nums;
+  }
+  .field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #3b82f633}
+  .prefix{position:relative}
+  .prefix span{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--faint);pointer-events:none}
+  .prefix input{padding-left:26px}
+  .result{margin-top:20px;display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
+  @media(max-width:560px){.result{grid-template-columns:1fr}}
+  .headline{background:linear-gradient(140deg,#15233f,#101827);border:1px solid #2a3a57;border-radius:var(--radius);padding:22px}
+  .headline .k{font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+  .big{font-size:clamp(34px,8vw,52px);font-weight:800;letter-spacing:-.03em;margin:.1em 0;color:#fff;font-variant-numeric:tabular-nums}
+  .headline .mo{color:var(--accent2);font-weight:700;font-variant-numeric:tabular-nums}
+  .stats{display:flex;flex-direction:column;gap:12px}
+  .stat{background:#0d1422;border:1px solid var(--line);border-radius:12px;padding:13px 15px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .stat .v{font-weight:700;font-variant-numeric:tabular-nums}
+  .stat .l{color:var(--muted);font-size:14px}
+  .score{margin-top:16px;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:#0d1422}
+  .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+  .score .txt{font-size:14.5px}
+  .adv{margin-top:16px}
+  .adv summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:600}
+  .adv .row{display:flex;align-items:center;gap:12px;margin-top:12px}
+  .adv input[type=range]{flex:1;accent-color:var(--accent)}
+  .adv .pct{font-variant-numeric:tabular-nums;font-weight:700;min-width:3ch;text-align:right}
+  .adv .note{font-size:12.5px;color:var(--faint);margin-top:8px}
+  .cta{margin-top:26px;background:linear-gradient(135deg,#1d4ed8,#2563eb);border-radius:var(--radius);padding:22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+  .cta p{margin:0;font-weight:600;max-width:44ch}
+  .cta a{background:#fff;color:#12203b;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:11px;white-space:nowrap}
+  .cta a:hover{background:#eaf0ff}
+  .research{margin-top:30px}
+  .research h2{font-size:18px;margin:0 0 4px}
+  .research p.lead{color:var(--muted);margin:.2em 0 16px;font-size:14.5px}
+  .fact{border-left:2px solid var(--accent);padding:4px 0 4px 14px;margin:0 0 15px}
+  .fact b{color:#fff}
+  .fact a{color:var(--accent2)}
+  .fact small{color:var(--faint);display:block;margin-top:3px}
+  footer{margin-top:34px;color:var(--faint);font-size:12.5px;line-height:1.6}
+  footer a{color:var(--muted)}
+  .reset{margin-top:12px;background:none;border:1px solid var(--line);color:var(--muted);padding:9px 14px;border-radius:10px;font-size:13px;cursor:pointer}
+  .reset:hover{border-color:var(--accent);color:var(--ink)}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0f1a"><link rel="apple-touch-icon" href="icon-192.png"></head>
+<body>
+<div class="wrap">
+  <div class="brand">The Staley Social</div>
+  <h1>What is slow lead response costing you?</h1>
+  <p class="sub">Plug in your own numbers. This estimates the new-business revenue that quietly leaks when leads wait for a reply. Private: it runs entirely in your browser and sends nothing anywhere.</p>
+
+  <div class="card">
+    <div class="grid">
+      <div class="field">
+        <label for="leads">New leads per month</label>
+        <input id="leads" type="number" min="0" step="1" inputmode="numeric" value="100" />
+      </div>
+      <div class="field">
+        <label for="close">Close rate on leads you actually reach (%)</label>
+        <div class="prefix"><input id="close" type="number" min="0" max="100" step="1" inputmode="numeric" value="25" /></div>
+      </div>
+      <div class="field">
+        <label for="deal">Average deal value</label>
+        <div class="prefix"><span>$</span><input id="deal" type="number" min="0" step="1" inputmode="numeric" value="2000" /></div>
+      </div>
+      <div class="field">
+        <label for="bucket">Your typical first-response time</label>
+        <select id="bucket">
+          <option value="under5">Under 5 minutes</option>
+          <option value="5to30">5 to 30 minutes</option>
+          <option value="30to60">30 to 60 minutes</option>
+          <option value="1to24h" selected>1 to 24 hours</option>
+          <option value="over24h">Over 24 hours</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="result">
+      <div class="headline">
+        <div class="k">Revenue you could recover / year</div>
+        <div class="big" id="annual">$0</div>
+        <div class="mo" id="monthly">$0 / month</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="l">Leads lost to slow response</span><span class="v" id="lostLeads">0 / mo</span></div>
+        <div class="stat"><span class="l">Deals left on the table</span><span class="v" id="lostDeals">0 / mo</span></div>
+        <div class="stat"><span class="l">Assumed % lost at your speed</span><span class="v" id="lostPctShown">0%</span></div>
+      </div>
+    </div>
+
+    <div class="score"><span class="dot" id="dot"></span><span class="txt" id="scoreTxt"></span></div>
+
+    <details class="adv">
+      <summary>Adjust the estimate</summary>
+      <div class="row">
+        <input type="range" id="override" min="0" max="60" step="1" />
+        <span class="pct" id="overridePct">—</span>
+      </div>
+      <div class="note">This % is an editable estimate, not a measured statistic. It starts from a rough default for your response-time band; set it to whatever matches your own reality. All the math above uses only your numbers and this slider.</div>
+    </details>
+
+    <button class="reset" id="reset">Reset to the default band estimate</button>
+  </div>
+
+  <div class="cta">
+    <p>Want the real number for your business, not an estimate? Get a free 15-minute speed-to-lead audit.</p>
+    <a href="https://thestaleysocial.com/audit.html" target="_blank" rel="noopener">Get the free audit</a>
+  </div>
+
+  <div class="research">
+    <h2>The research</h2>
+    <p class="lead">Why response time moves the number. Note: these findings measure the odds of <em>reaching and qualifying</em> a lead, not a guaranteed sale. The calculator above never uses them as an input; it runs on your own funnel math.</p>
+    <div class="fact">
+      <b>Replying within 5 minutes vs 30 minutes made a lead ~21x more likely to qualify</b> (and ~100x more likely to be reached at all).
+      <small>Lead Response Management Study, Dr. James Oldroyd (MIT Sloan) with InsideSales.com. <a href="https://hbr.org/2011/03/the-short-life-of-online-sales-leads" target="_blank" rel="noopener">Overview via HBR</a></small>
+    </div>
+    <div class="fact">
+      <b>Firms that contacted a lead within an hour were nearly 7x more likely to qualify it</b> than those who waited even one hour longer.
+      <small>"The Short Life of Online Sales Leads," Harvard Business Review, 2011 (Oldroyd, Elkington, Ledingham). <a href="https://hbr.org/2011/03/the-short-life-of-online-sales-leads" target="_blank" rel="noopener">hbr.org</a></small>
+    </div>
+    <div class="fact">
+      <b>The first business to respond tends to win the deal.</b> Speed, not polish, is often the deciding factor for an inbound lead.
+      <small>Widely replicated across inbound-sales response-time studies.</small>
+    </div>
+  </div>
+
+  <footer>
+    These figures are planning estimates built from your inputs and an adjustable assumption, not a guarantee of results. No data leaves your device.
+    Free and open source (MIT) &middot; built by <a href="https://thestaleysocial.com" target="_blank" rel="noopener">The Staley Social</a>.
+    <a href="https://github.com/Jamitheone/speed-to-lead-roi" target="_blank" rel="noopener">Source on GitHub</a>.
+  </footer>
+</div>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script></body>
+</html>
